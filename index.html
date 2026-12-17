@@ -187,6 +187,9 @@ body.asleep{cursor:none}
 #krSheet{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(0,0,0,.72)}
 .krBox{background:#1d2133;color:#fff;border-radius:28px;padding:28px;width:min(92vw,460px);font:600 20px/1.3 -apple-system,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .krT{font-size:26px;font-weight:800;margin-bottom:16px}#krIn{width:100%;box-sizing:border-box;font-size:24px;padding:16px;border-radius:16px;border:2px solid #4a5080;background:#0f1220;color:#fff}
+#spNext{position:absolute;top:10px;left:calc(50% - 28px);width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,12,24,.62);color:#fff;font:800 24px/1 -apple-system,system-ui,sans-serif;display:grid;place-items:center;z-index:3;box-shadow:0 3px 12px rgba(0,0,0,.4);touch-action:manipulation;cursor:pointer;padding:0}
+#spNext[hidden]{display:none}
+#spNext i{position:absolute;right:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;background:#fff;color:#111;font:800 15px/24px -apple-system,system-ui,sans-serif;font-style:normal;text-align:center;padding:0 5px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .krRow{display:flex;gap:12px;margin-top:16px}.krRow button{flex:1;font-size:22px;font-weight:800;padding:16px;border-radius:16px;border:0}#krGo{background:#fff;color:#111}#krNo{background:#2f3550;color:#fff}#krMsg{margin-top:12px;min-height:24px;color:#ffd08a}
 </style>
 </head>
@@ -2957,10 +2960,21 @@ function stopT(T){if(T.src){try{T.src.stop()}catch(e){}try{T.src.disconnect()}ca
 
 const SP={cid:'5e4cf5e20f4d431cb1f0ffd7aebf3266',redir:location.origin+location.pathname.replace(/index\.html$/,''),on:false,last:undefined,dev:localStorage.getItem('sp-dev')||'',player:null,vol:-1,volT:0,devs:[],
   golden:'spotify:track:1CPZ5BxNNd0n0nF4Orb9JS',
-  songs:{lights:['@golden','How It\'s Done HUNTR/X','What It Sounds Like HUNTR/X'],party:['Soda Pop Saja Boys','Can\'t Stop the Feeling! Justin Timberlake','Levitating Dua Lipa'],
-    dino:['Theme From Jurassic Park John Williams'],space:['Main Title Star Wars A New Hope John Williams'],sea:['Under the Sea Samuel E. Wright'],forest:['The Bare Necessities Phil Harris'],
-    snow:['Let It Go Idina Menzel','All I Want for Christmas Is You Mariah Carey'],meadow:['Here Comes The Sun Remastered The Beatles'],lantern:['I See the Light Mandy Moore Zachary Levi'],
-    arcade:['Super Mario Bros. Ground Theme Koji Kondo'],snake:['Green Hill Zone Sonic the Hedgehog'],clouds:['Somewhere Over the Rainbow What A Wonderful World Israel Kamakawiwo\'ole']}};
+  songs:{lights:['@golden','How It\'s Done HUNTR/X','What It Sounds Like HUNTR/X'],
+    party:['Soda Pop Saja Boys','Can\'t Stop the Feeling! Justin Timberlake','Levitating Dua Lipa'],
+    dino:['Theme From Jurassic Park John Williams','Welcome to Jurassic World Michael Giacchino','We Are the Dinosaurs Laurie Berkner'],
+    space:['Main Title Star Wars A New Hope John Williams','Rocket Man Elton John','A Sky Full of Stars Coldplay'],
+    sea:['Under the Sea Samuel E. Wright','How Far I\'ll Go Auli\'i Cravalho','Part of Your World Jodi Benson'],
+    forest:['The Bare Necessities Phil Harris','Colors of the Wind Judy Kuhn','Into the Unknown Idina Menzel AURORA'],
+    snow:['Let It Go Idina Menzel','All I Want for Christmas Is You Mariah Carey','Rockin\' Around The Christmas Tree Brenda Lee'],
+    meadow:['Here Comes The Sun Remastered The Beatles','Happy Pharrell Williams','Walking On Sunshine Katrina and The Waves'],
+    lantern:['I See the Light Mandy Moore Zachary Levi','Fireflies Owl City','A Million Dreams The Greatest Showman'],
+    arcade:['Super Mario Bros. Ground Theme Koji Kondo','Peaches Jack Black','Jump Up, Super Star! Kate Higgins'],
+    snake:['Green Hill Zone Sonic the Hedgehog','Eye of the Tiger Survivor','The Final Countdown Europe'],
+    clouds:['Somewhere Over the Rainbow What A Wonderful World Israel Kamakawiwo\'ole','Married Life Michael Giacchino','Clair de Lune Debussy'],
+    race:['Life Is a Highway Rascal Flatts','Real Gone Sheryl Crow','Nightcall Kavinsky'],
+    comic:['Who Let the Dogs Out Baha Men','Holding Out for a Hero Bonnie Tyler','You\'ve Got a Friend in Me Randy Newman']},
+  def:{race:3},pick:(()=>{try{return JSON.parse(localStorage.getItem('sp-pick')||'{}')}catch(e){return {}}})()};
 const spQs=o=>Object.entries(o).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
 const spB64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function spLogin(){const v=spB64u(crypto.getRandomValues(new Uint8Array(48)));localStorage.setItem('sp-v',v);
@@ -2978,15 +2992,25 @@ async function spToken(){const t=localStorage.getItem('sp-tok'),e=+localStorage.
 async function spApi(path,opt){const t=await spToken();if(!t)throw new Error('no token');return fetch('https://api.spotify.com/v1'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}}))}
 async function spFind(q){if(q==='@golden')return SP.golden;const key='sp-uri:'+q,c=localStorage.getItem(key);if(c)return c;
   const r=await spApi('/search?'+spQs({q,type:'track',limit:5,market:'from_token'}));if(!r.ok)return null;const j=await r.json(),it=(j.tracks&&j.tracks.items)||[];
-  const pick=it.find(x=>!x.explicit)||null;if(pick){localStorage.setItem(key,pick.uri);return pick.uri}return null}
+  const pick=it.find(x=>!x.explicit)||null;if(pick){localStorage.setItem(key,pick.uri);try{localStorage.setItem('sp-nm:'+pick.uri,pick.name+' · '+((pick.artists&&pick.artists[0]&&pick.artists[0].name)||''))}catch(e){}return pick.uri}return null}
 async function spDevices(){try{const r=await spApi('/me/player/devices');if(!r.ok)return[];SP.devs=(await r.json()).devices||[];return SP.devs}catch(e){return[]}}
-async function spPlay(id){const list=SP.songs[id];if(!list){await spPause();return}
-  const uris=(await Promise.all(list.map(q=>spFind(q).catch(()=>null)))).filter(Boolean);if(!uris.length)return;
+async function spPlay(id){const list=SP.songs[id];if(!list){await spPause();return}const k=spIdx(id);if(k>=list.length){await spPause();return}
+  const all=await Promise.all(list.map(q=>spFind(q).catch(()=>null))),uris=all.filter(Boolean);if(!uris.length)return;const pos=Math.max(0,uris.indexOf(all[k]));
   let dev=SP.dev;if(!dev){const d=await spDevices();const a=d.find(x=>x.is_active)||d[0];dev=a?a.id:''}
-  const r=await spApi('/me/player/play'+(dev?'?device_id='+encodeURIComponent(dev):''),{method:'PUT',body:JSON.stringify({uris})});
+  const r=await spApi('/me/player/play'+(dev?'?device_id='+encodeURIComponent(dev):''),{method:'PUT',body:JSON.stringify({uris,offset:{position:pos}})});
   if(r.status===404&&dev&&dev!==SP.dev)return;spApi('/me/player/repeat?state=context'+(dev?'&device_id='+encodeURIComponent(dev):''),{method:'PUT'}).catch(()=>{})}
 async function spPause(){try{await spApi('/me/player/pause'+(SP.dev?'?device_id='+encodeURIComponent(SP.dev):''),{method:'PUT'})}catch(e){}}
 function spTheme(id){if(!SP.on||id===SP.last)return;SP.last=id;(id?spPlay(id):spPause()).catch(()=>{})}
+function spIdx(id){const L=SP.songs[id];if(!L)return 0;let k=SP.pick[id];if(k===undefined)k=SP.def[id]||0;return Math.max(0,Math.min(L.length,k|0))}
+function spName(id,k){const L=SP.songs[id];if(!L||k>=L.length)return 'Theme music';const q=L[k];if(q==='@golden')return 'Golden · HUNTR/X';const u=localStorage.getItem('sp-uri:'+q);return (u&&localStorage.getItem('sp-nm:'+u))||q}
+function spNext(){const id=pend?pend.id:S.theme,L=SP.songs[id];if(!L)return;const k=(spIdx(id)+1)%(L.length+1);SP.pick[id]=k;try{localStorage.setItem('sp-pick',JSON.stringify(SP.pick))}catch(e){}
+  SP.last=undefined;SND.th='';if(!(SND.mode&1)&&typeof sndBit==='function')sndBit(1,true);spBtn();if(typeof bedToast==='function')bedToast('♪ '+(k<L.length?(k+1)+' of '+L.length+': ':'')+spName(id,k))}
+function spBtn(){const host=document.getElementById('vMus');if(!host)return;let b=document.getElementById('spNext');
+  if(!b){b=document.createElement('button');b.id='spNext';b.type='button';b.setAttribute('aria-label','Next song');b.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M3.5 5.5v13l8.5-6.5z"/><path d="M12 5.5v13l8.5-6.5z"/></svg><i></i>';
+    const stop=e=>e.stopPropagation();for(const ev of ['pointerdown','pointermove','pointerup','mousedown','mouseup','touchstart','touchend'])b.addEventListener(ev,stop);
+    b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();spNext()});host.appendChild(b)}
+  const id=pend?pend.id:S.theme,L=SP.songs[id],show=SP.on&&!!L;b.hidden=!show;if(show){const k=spIdx(id);b.querySelector('i').textContent=k<L.length?String(k+1):'★';b.title=spName(id,k)}}
+setInterval(spBtn,700);
 function spVolume(v){if(!SP.on)return;const p=Math.round(Math.max(0,Math.min(1,v))*100),now=Date.now();if(Math.abs(p-SP.vol)<4||now-SP.volT<2500)return;SP.vol=p;SP.volT=now;
   if(SP.player&&SP.dev&&SP.player._dev===SP.dev)SP.player.setVolume(p/100).catch(()=>{});
   else spApi('/me/player/volume?volume_percent='+p+(SP.dev?'&device_id='+encodeURIComponent(SP.dev):''),{method:'PUT'}).catch(()=>{})}
@@ -3021,7 +3045,7 @@ function sndTrack(id){const f=SNDF[id]||'own';let T=SND.tr[f];if(T)return T;
   return T}
 function sndFade(T,to,tc){const ac=SND.ac;T.g.gain.cancelScheduledValues(ac.currentTime);T.g.gain.setTargetAtTime(to,ac.currentTime,tc)}
 function sndMusic(id){const ac=SND.ac,want=(SND.mode&1)&&sleepK()>0;
-  const spHas=SP.on&&!!SP.songs[id];if(SP.on)spTheme(want&&spHas?id:null);const f=want&&!spHas?(SNDF[id]||'own'):null;
+  const spHas=SP.on&&!!SP.songs[id]&&spIdx(id)<SP.songs[id].length;if(SP.on)spTheme(want&&spHas?id:null);const f=want&&!spHas?(SNDF[id]||'own'):null;
   for(const k in SND.tr){const T=SND.tr[k];if(T.f!==f&&T.on){T.on=false;sndFade(T,0,.5);const el=T.el;clearTimeout(T.st);T.st=setTimeout(()=>{if(!T.on){el.pause();T.buf=null;if(SND.tr[T.f]===T)delete SND.tr[T.f]}},2600)}}
   if(f){const T=sndTrack(id);if(!T.on){T.on=true;clearTimeout(T.st);const p=T.el.play();if(p&&p.catch)p.catch(()=>{});sndFade(T,1,.6)}SND.cur=T}else SND.cur=null}
 function sndLoad(k){if(SND.buf[k]||SND.want[k])return;SND.want[k]=1;
