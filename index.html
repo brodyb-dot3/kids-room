@@ -3662,9 +3662,10 @@ let RT={t:-1e9,x:0,y:0,h:0};
 
 
 const SWP={on:false,x:0,y:0,t:0,later:null};
-function swipeMove(e){if(!SWP.on)return;const dx=e.clientX-SWP.x,dy=e.clientY-SWP.y;
+function swipeMove(e){if(!SWP.on)return;const dx=e.clientX-SWP.x,dy=e.clientY-SWP.y,ax=Math.abs(dx),ay=Math.abs(dy);
   if(Math.hypot(dx,dy)>12){SWP.later=null;if(RT.h){clearTimeout(RT.h);RT.h=0;RT.t=-1e9}}
-  if(Math.abs(dx)>80&&Math.abs(dx)>1.6*Math.abs(dy)){SWP.on=false;RT.t=-1e9;rcTheme(dx<0?1:-1)}}
+  if(ax>80&&ax>1.6*ay){SWP.on=false;RT.t=-1e9;rcTheme(dx<0?1:-1)}
+  else if(ay>80&&ay>1.6*ax){SWP.on=false;RT.t=-1e9;if(sleepDone)setSleep(0);rcStyle(dy<0?1:-1)}}
 addEventListener('pointermove',swipeMove,true);
 addEventListener('pointerup',()=>{if(!SWP.on)return;SWP.on=false;const L=SWP.later;SWP.later=null;if(L)roomSingle(L[0],L[1])},true);
 addEventListener('pointercancel',()=>{SWP.on=false;SWP.later=null},true);
@@ -3758,7 +3759,7 @@ setInterval(()=>{const cv=$('focusCv');if(cv&&!!S.focus===cv.hidden)renderFocus(
 function rcTheme(d){const ids=THEMES.map(x=>x.id);let i=ids.indexOf(pend?pend.id:S.theme);if(i<0)i=d>0?-1:0;if(sleepDone)setSleep(0);const id=ids[(i+d+ids.length)%ids.length];goTheme(id);bedToast((THEMES.find(x=>x.id===id)||{}).name||id)}
 function rcBright(d){S.bright=Math.min(100,Math.max(10,(S.bright||80)+d));$('bright').value=S.bright;const v=$('vBright');if(v&&v.draw)v.draw();save();bedToast('Room brightness '+S.bright+'%')}
 function rcSnd(b){if(typeof sndBit!=='function')return;sndBit(b,!(SND.mode&b));bedToast((b===1?'Music':'Sounds')+((SND.mode&b)?' on':' off'))}
-function rcStyle(){S.style=STYLES[(STYLES.findIndex(x=>x[0]===S.style)+1)%STYLES.length][0];renderThemes();save();bedToast('Look: '+(STYLES.find(x=>x[0]===S.style)||[0,''])[1])}
+function rcStyle(d){d=d===-1?-1:1;S.style=STYLES[(STYLES.findIndex(x=>x[0]===S.style)+d+STYLES.length)%STYLES.length][0];renderThemes();save();bedToast('Look: '+(STYLES.find(x=>x[0]===S.style)||[0,''])[1])}
 function rcSleep(){const L=[0,15,30,45,60],cur=sleepEnd?Math.round(sleepDur/60000):0,n=L[(Math.max(0,L.indexOf(cur))+1)%L.length];setSleep(n);bedToast(n?'Sleep in '+n+' min':'Sleep off')}
 addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'||mode!=='show'||scanning)return;
   if(S.focus&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){S.focus=0;save();renderFocus();e.preventDefault();return}
