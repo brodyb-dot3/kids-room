@@ -2954,7 +2954,7 @@ function krAsk(){if(KR.ask)return;KR.ask=true;const d=document.createElement('di
     else document.getElementById('krMsg').textContent='That passphrase didn\'t work.'};
   document.getElementById('krGo').onclick=go;document.getElementById('krIn').onkeydown=e=>{if(e.key==='Enter')go()};
   document.getElementById('krNo').onclick=()=>{d.remove();KR.ask=false;sndSet(0);renderSound()};setTimeout(()=>document.getElementById('krIn').focus(),50)}
-krLoad();
+krLoad().then(()=>{if(!KR.key)setTimeout(()=>{if(!KR.key)krAsk()},1500)}); 
 function startT(T){if(!T.buf||T.src||T.el.paused)return;const s=SND.ac.createBufferSource();s.buffer=T.buf;s.loop=true;s.connect(T.g);s.start();T.src=s;T.t0=SND.ac.currentTime}
 function stopT(T){if(T.src){try{T.src.stop()}catch(e){}try{T.src.disconnect()}catch(e){}T.src=null}}
 
