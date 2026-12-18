@@ -3659,10 +3659,19 @@ function bedTap(x,y){const D=S.surfaces.find(s=>s.kind==='Dresser');if(D&&inPoly
 
 
 let RT={t:-1e9,x:0,y:0,h:0};
+
+
+const SWP={on:false,x:0,y:0,t:0,later:null};
+function swipeMove(e){if(!SWP.on)return;const dx=e.clientX-SWP.x,dy=e.clientY-SWP.y;
+  if(Math.hypot(dx,dy)>12){SWP.later=null;if(RT.h){clearTimeout(RT.h);RT.h=0;RT.t=-1e9}}
+  if(Math.abs(dx)>80&&Math.abs(dx)>1.6*Math.abs(dy)){SWP.on=false;RT.t=-1e9;rcTheme(dx<0?1:-1)}}
+addEventListener('pointermove',swipeMove,true);
+addEventListener('pointerup',()=>{if(!SWP.on)return;SWP.on=false;const L=SWP.later;SWP.later=null;if(L)roomSingle(L[0],L[1])},true);
+addEventListener('pointercancel',()=>{SWP.on=false;SWP.later=null},true);
 function roomTap(x,y){const now=performance.now();
   if(RT.h&&now-RT.t<340&&Math.hypot(x-RT.x,y-RT.y)<90){clearTimeout(RT.h);RT.h=0;RT.t=-1e9;roomDouble();return}
   if(RT.h){clearTimeout(RT.h);RT.h=0}
-  RT.t=now;RT.x=x;RT.y=y;RT.h=setTimeout(()=>{RT.h=0;roomSingle(x,y)},320)}
+  RT.t=now;RT.x=x;RT.y=y;RT.h=setTimeout(()=>{RT.h=0;if(SWP.on){SWP.later=[x,y];return}roomSingle(x,y)},320)}
 function roomSingle(x,y){if((pend?pend.id:S.theme)==='own'){if(ownTap(x,y))return}else if(bedTap(x,y))return;setPanel(true)}
 function roomDouble(){const id=pend?pend.id:S.theme;if(!MM[id])return;if(sleepDone)setSleep(0);
   const on=MOM.u>=0&&MOM.th===id,k=((on?MOM.k:(S.momK|0))+1)%3;S.momK=k;S.momT=Date.now()+150;S.momO=on?S.momT:0;save();bedToast('\u2728 '+MM[id][k%MM[id].length].n)}
@@ -3836,7 +3845,7 @@ uic.addEventListener('pointerdown',e=>{
     const P=allFit.G.map(toPx);let j=P.findIndex(p=>Math.hypot(p[0]-e.clientX,p[1]-e.clientY)<40);
     if(j<0){const cx=P.reduce((a,p)=>a+p[0],0)/4,cy=P.reduce((a,p)=>a+p[1],0)/4;if(Math.abs(cx-e.clientX)<40&&Math.abs(cy-e.clientY)<40)j=4;else{if($('panel').hidden&&$('fitBar').hidden)setPanel(true);return}}
     allFit.sel=j<4?j:-1;drag={all:true,j,x:e.clientX,y:e.clientY,orig:allFit.G.map(p=>p.slice())};uic.setPointerCapture(e.pointerId);return}
-  if(mode!=='edit'){if($('panel').hidden){if(mode==='show'){roomTap(e.clientX,e.clientY);return}setPanel(true)}return}
+  if(mode!=='edit'){if($('panel').hidden){if(mode==='show'){SWP.on=true;SWP.later=null;SWP.x=e.clientX;SWP.y=e.clientY;SWP.t=e.timeStamp;roomTap(e.clientX,e.clientY);return}setPanel(true)}return}
   const h=hit(e.clientX,e.clientY);if(!h){if($('panel').hidden&&$('fitBar').hidden)setPanel(true);return}
   S.sel=h.i;selCorner=h.j;drag={...h,x:e.clientX,y:e.clientY,orig:S.surfaces[h.i].pts.map(p=>p.slice())};
   uic.setPointerCapture(e.pointerId);renderList();
